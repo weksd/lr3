@@ -1,0 +1,53 @@
+class AnimalThread extends Thread {
+    private String name;
+    private int priority;
+    private int distance;
+    public AnimalThread(String name, int priority) {
+        this.name = name;
+        this.priority = priority;
+        setPriority(priority);
+        setName(name);
+        this.distance = 0;
+    }
+    @Override
+    public void run() {
+        while (distance < 100) { 
+            try {
+                Thread.sleep((long) (Math.random() * 100)); // Имитация бега (разная скорость)
+            } catch (InterruptedException e) {
+                System.out.println(name + " interrupted!");
+                return;
+            }
+            distance++;
+            System.out.println(name + " прошел " + distance + " метров");
+        }
+        System.out.println(name + " финишировал!");
+    }
+    public int getDistance() {
+        return distance;
+    }
+}
+public class Main {
+    public static void main(String[] args) throws InterruptedException {
+        AnimalThread rabbit = new AnimalThread("Кролик", Thread.MAX_PRIORITY);
+        AnimalThread turtle = new AnimalThread("Черепаха", Thread.MIN_PRIORITY);
+        rabbit.start();
+        turtle.start();
+        Thread.sleep(2000);
+        while (rabbit.isAlive() && turtle.isAlive()) {
+            if (turtle.getDistance() > rabbit.getDistance()) {
+                System.out.println("Черепаха вырвалась вперед! Увеличиваем приоритет Кролику.");
+                rabbit.setPriority(Thread.MAX_PRIORITY);
+                turtle.setPriority(Thread.NORM_PRIORITY);
+            } else if (rabbit.getDistance() > turtle.getDistance()) {
+                System.out.println("Кролик лидирует! Увеличиваем приоритет Черепахе.");
+                turtle.setPriority(Thread.MAX_PRIORITY);
+                rabbit.setPriority(Thread.NORM_PRIORITY); 
+            }
+            Thread.sleep(500);
+        }
+        rabbit.join(); 
+        turtle.join();
+        System.out.println("Гонка завершена!");
+    }
+}
